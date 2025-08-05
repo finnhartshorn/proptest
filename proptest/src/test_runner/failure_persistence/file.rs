@@ -328,12 +328,10 @@ impl FileFailurePersistence {
     /// Given the nominal source path, determine the location of the failure
     /// persistence file, if any.
     pub(super) fn resolve(&self, source: Option<&Path>) -> Option<PathBuf> {
-        let source = source.and_then(absolutize_source_file);
-
         match *self {
             Off => None,
 
-            SourceParallel(sibling) => match source {
+            SourceParallel(sibling) => match source.and_then(absolutize_source_file) {
                 Some(source_path) => {
                     let mut dir = Cow::into_owned(source_path.clone());
                     let mut found = false;
@@ -377,7 +375,7 @@ impl FileFailurePersistence {
                 }
             },
 
-            WithSource(extension) => match source {
+            WithSource(extension) => match source.and_then(absolutize_source_file) {
                 Some(source_path) => {
                     let mut result = Cow::into_owned(source_path);
                     result.set_extension(extension);
